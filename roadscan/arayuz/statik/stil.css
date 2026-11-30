@@ -1,0 +1,69 @@
+/* RoadScan — HUD / kontrol paneli görünümü */
+:root { --mono: "SF Mono", Menlo, monospace; --vurgu: #22d3ee; --cizgi: #12303a; }
+
+/* Arka plan: siyah zemin + ince camgöbeği ızgara */
+.gradio-container {
+  max-width: 1320px !important; margin: auto;
+  background-color: #05080d !important;
+  background-image:
+    linear-gradient(rgba(34,211,238,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34,211,238,.045) 1px, transparent 1px) !important;
+  background-size: 28px 28px !important;
+}
+footer { display: none !important; }
+
+/* Panel başlıkları, sekmeler ve düğmeler: büyük harf + monospace */
+[data-testid="block-label"], [data-testid="block-info"] {
+  font-family: var(--mono) !important; text-transform: uppercase; letter-spacing: .08em;
+}
+button[role="tab"] { font-family: var(--mono) !important; letter-spacing: .1em; }
+button.primary { font-family: var(--mono) !important; letter-spacing: .14em; }
+
+/* Üst bant: köşe parantezli çerçeve */
+.hud-ust { position: relative; padding: 18px 22px; border: 1px solid var(--cizgi);
+           background: linear-gradient(180deg, rgba(34,211,238,.08), rgba(5,8,13,.6)); }
+.hud-ust::before, .hud-ust::after { content: ""; position: absolute; width: 18px; height: 18px;
+                                    border: 2px solid var(--vurgu); }
+.hud-ust::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+.hud-ust::after  { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+.hud-baslik { font-family: var(--mono); font-size: 26px; letter-spacing: .14em; color: #e2e8f0; }
+.hud-baslik b { color: var(--vurgu); text-shadow: 0 0 14px rgba(34,211,238,.6); }
+.hud-baslik .alt { font-size: 13px; color: #64748b; letter-spacing: .1em; margin-left: 10px; }
+.hud-durum { font-family: var(--mono); font-size: 12px; color: #64748b; margin: 8px 0 12px; letter-spacing: .06em; }
+.hud-durum b { color: #e2e8f0; font-weight: 600; margin-left: 4px; }
+.hud-durum i { color: #1e3a46; font-style: normal; margin: 0 10px; }
+.nokta { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px;
+         background: #22c55e; box-shadow: 0 0 8px #22c55e; animation: nabiz 1.6s infinite; }
+@keyframes nabiz { 50% { opacity: .25; } }
+
+/* Sınıf rozetleri (renk açıklaması) */
+.rozetler { display: flex; flex-wrap: wrap; gap: 8px; }
+.rozet { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono);
+         font-size: 12px; padding: 3px 10px; color: #cbd5e1;
+         border: 1px solid var(--renk); background: rgba(0,0,0,.35); }
+.rozet::before { content: ""; width: 8px; height: 8px; background: var(--renk);
+                 box-shadow: 0 0 6px var(--renk); }
+
+/* Ölçüm şeridi */
+.hud-olcum { display: flex; flex-wrap: wrap; font-family: var(--mono); font-size: 12px;
+             border: 1px solid var(--cizgi); background: rgba(8,15,25,.85); }
+.hud-olcum span { padding: 8px 14px; border-right: 1px solid var(--cizgi); color: #64748b; letter-spacing: .08em; }
+.hud-olcum b { color: var(--vurgu); font-weight: 600; margin-left: 8px; }
+.hud-olcum.bekle { padding: 8px 14px; color: #64748b; letter-spacing: .06em; }
+
+/* Özet kartları */
+.kartlar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.kart { border: 1px solid var(--cizgi); border-left: 3px solid var(--renk);
+        background: rgba(8,15,25,.85); padding: 10px 12px; }
+.kart .sayi { font-family: var(--mono); font-size: 30px; font-weight: 700; line-height: 1.1;
+              color: var(--renk); text-shadow: 0 0 12px var(--renk); }
+.kart .kod  { font-family: var(--mono); font-size: 12px; color: #e2e8f0; letter-spacing: .08em; margin-top: 2px; }
+.kart .ad   { font-size: 12px; color: #64748b; }
+.kart.bos   { opacity: .35; }
+.kart.bos .sayi { text-shadow: none; }
+
+/* Karşılaştır sekmesindeki model başlıkları, tablo ve alt not */
+.panel-baslik { font-family: var(--mono); font-size: 13px; letter-spacing: .14em; color: var(--vurgu);
+                border-bottom: 1px solid var(--cizgi); padding-bottom: 6px; }
+.tablo table { font-family: var(--mono) !important; font-size: 13px; }
+.not p { font-family: var(--mono); color: #475569; font-size: 12px; text-align: center; letter-spacing: .04em; }

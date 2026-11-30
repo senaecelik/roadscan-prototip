@@ -1,0 +1,48 @@
+"""
+Projenin tüm sabitleri tek yerde.
+Yeni bir best.pt geldiğinde ya da klasörler değiştiğinde yalnızca bu dosya güncellenir.
+"""
+
+from pathlib import Path
+
+# prototip/ klasörü (bu dosya: prototip/roadscan/ayarlar.py)
+PROTOTIP_DIR = Path(__file__).resolve().parent.parent
+
+# --- Model dosyaları (taşınmaz; bir üst klasörden ../ ile okunur) ---
+MODEL_YOLLARI = {
+    "Improved": PROTOTIP_DIR / "../improved_icin_best.pt",              # ana model
+    "Clean Baseline": PROTOTIP_DIR / "../baseline_clean_icin_best.pt",  # karşılaştırma
+    # NOT: baseline_icin_best.pt sızıntılı veriyle eğitildi, bilerek eklenmedi.
+}
+
+# --- Veri klasörleri (yalnızca okunur) ---
+TEST_KLASORU = PROTOTIP_DIR / "../processed_clean/test/images"
+ETIKET_KLASORU = PROTOTIP_DIR / "../processed_clean/test/labels"  # YOLO .txt etiketleri
+VERI_YAML = PROTOTIP_DIR / "../processed_clean/data.yaml"         # sınıf sırası (testlerde kontrol)
+
+# --- Arayüz varsayılanları ---
+VARSAYILAN_ESIK = 0.25
+ORNEK_SAYISI = 24         # toplam örnek görsel
+ORNEK_SAYFA_BOYUTU = 12   # bir sayfada gösterilen örnek
+
+# --- Sınıflar (sıra data.yaml ile aynı olmalı: 0, 1, 2, 3) ---
+SINIF_ADLARI_TR = {
+    "D00": "Boyuna çatlak",
+    "D10": "Enine çatlak",
+    "D20": "Timsah sırtı çatlak",
+    "D40": "Çukur",
+}
+
+# Her sınıf için sabit renk (RGB). Kutularda, rozetlerde ve kartlarda aynı
+# renk kullanılır; böylece görüntüdeki renk ile özet kart eşleşir.
+SINIF_RENKLERI = {
+    "D00": (255, 77, 109),   # kırmızı-pembe
+    "D10": (250, 204, 21),   # sarı
+    "D20": (34, 211, 238),   # camgöbeği
+    "D40": (192, 132, 252),  # mor
+}
+
+
+def hex_renk(kod):
+    """(R, G, B) → '#rrggbb' (HTML/CSS için)."""
+    return "#%02x%02x%02x" % SINIF_RENKLERI[kod]

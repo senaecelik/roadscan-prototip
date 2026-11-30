@@ -1,0 +1,8 @@
+# Modeller bu sürümle eğitildi; .pt dosyalarıyla uyum için sabitlendi.
+ultralytics==8.4.220
+gradio>=4.44,<6
+pandas
+# torch, torchvision, pillow ve pyyaml ultralytics ile birlikte kurulur.
+
+# Testler için
+pytest
