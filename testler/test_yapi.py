@@ -1,5 +1,5 @@
 """
-Modele ihtiyaç duymayan hızlı testler: ayarlar, örnek seçimi, arayüz bileşenleri.
+Modele ihtiyaç duymayan hızlı testler: ayarlar, sızıntısız örnek seçimi, arayüz bileşenleri.
 Çalıştırma (prototip/ içinde):  pytest
 """
 
@@ -11,7 +11,7 @@ import yaml
 
 from roadscan import ayarlar
 from roadscan.arayuz import bilesenler
-from roadscan.ornekler import ornekleri_sec
+from roadscan.ornekler import kimlik_deseni, manifest_oku, ornekleri_sec
 
 
 def test_sinif_sirasi_data_yaml_ile_ayni():
@@ -29,22 +29,37 @@ def test_her_sinifin_rengi_var():
     assert ayarlar.hex_renk("D00").startswith("#") and len(ayarlar.hex_renk("D00")) == 7
 
 
-def test_ornek_secimi_dengeli():
-    """24 farklı örnek seçilmeli ve her sınıf en az bir örnekte bulunmalı."""
-    if not ayarlar.TEST_KLASORU.exists():
-        pytest.skip("test klasörü bulunamadı")
-    ornekler = ornekleri_sec()
-    assert len(ornekler) == ayarlar.ORNEK_SAYISI
-    assert len(set(ornekler)) == len(ornekler)
+def test_model_tanimlari_eksiksiz():
+    """Her model tanımında yol, mimari ve imgsz olmalı."""
+    assert ayarlar.MODEL_TANIMLARI
+    for tanim in ayarlar.MODEL_TANIMLARI.values():
+        assert isinstance(tanim["yol"], Path)
+        assert tanim["mimari"]
+        assert isinstance(tanim["imgsz"], int) and tanim["imgsz"] % 32 == 0  # YOLO adımı 32
 
-    kodlar = list(ayarlar.SINIF_ADLARI_TR)
-    gorulen = set()
-    for yol in ornekler:
-        etiket = ayarlar.ETIKET_KLASORU / (Path(yol).stem + ".txt")
-        for satir in etiket.read_text().splitlines():
-            if satir.strip():
-                gorulen.add(kodlar[int(satir.split()[0])])
-    assert gorulen == set(kodlar)
+
+def test_kimlik_deseni_dosya_adindan_bulur():
+    manifest = {"x": {"source": "United_States"}, "y": {"source": "Japan"}}
+    desen = kimlik_deseni(manifest)
+    assert desen.search("test_00000_United_States_004746_jpg.rf.ab12.jpg").group(0) == "United_States_004746"
+    assert desen.search("Japan_000123.jpg").group(0) == "Japan_000123"
+
+
+def test_ornekler_yalnizca_test_bolmesinden():
+    """SIZINTI KONTROLÜ: tüm örnekler modelin görmediği test bölmesinden gelmeli,
+    24 farklı görüntü olmalı ve her sınıf en az bir örnekte bulunmalı."""
+    if not ayarlar.MANIFEST.exists() or not ayarlar.GORUNTU_KLASORU.exists():
+        pytest.skip("manifest veya görüntü klasörü bulunamadı")
+    manifest = manifest_oku()
+    desen = kimlik_deseni(manifest)
+    ornekler = ornekleri_sec()
+
+    assert len(ornekler) == ayarlar.ORNEK_SAYISI
+    kimlikler = [desen.search(Path(y).name).group(0) for y in ornekler]
+    assert len(set(kimlikler)) == len(kimlikler)
+    assert all(manifest[k]["split"] == ayarlar.ORNEK_BOLMESI for k in kimlikler)
+    for kod in ayarlar.SINIF_ADLARI_TR:
+        assert any(int(manifest[k][f"n_{kod}"]) > 0 for k in kimlikler), f"{kod} örneği yok"
 
 
 def test_bilesenler_bos_durum():
@@ -55,7 +70,14 @@ def test_bilesenler_bos_durum():
     assert list(tablo.columns) == bilesenler.TABLO_SUTUNLARI and tablo.empty
 
 
+def test_baslik_ayarlardan_okunur():
+    """Üst bantta model adı, mimari ve çözünürlük ayarlardan gelmeli."""
+    html = bilesenler.baslik_html("mps", ayarlar.MODEL_TANIMLARI)
+    for ad, tanim in ayarlar.MODEL_TANIMLARI.items():
+        assert ad in html and tanim["mimari"] in html and str(tanim["imgsz"]) in html
+
+
 def test_arayuz_kurulur():
-    """Sayfa hatasız kurulmalı (sunucu başlatılmaz)."""
+    """Sayfa hatasız kurulmalı (sunucu başlatılmaz, model yüklenmez)."""
     from roadscan.arayuz.sayfa import arayuz_olustur
     assert isinstance(arayuz_olustur(), gr.Blocks)

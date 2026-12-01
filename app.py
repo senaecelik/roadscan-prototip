@@ -11,7 +11,7 @@ Asıl kod roadscan/ paketindedir.
 import sys
 
 from roadscan.arayuz.sayfa import arayuz_olustur
-from roadscan.ayarlar import TEST_KLASORU
+from roadscan.ayarlar import GORUNTU_KLASORU
 from roadscan.modeller import CIHAZ, ModelBulunamadiHatasi, modelleri_yukle
 
 
@@ -30,7 +30,7 @@ def main():
         share=False,
         # Gradio güvenlik gereği yalnızca prototip/ klasöründeki dosyaları sunar.
         # Örnek görseller ../processed_clean altında olduğu için o klasöre okuma izni veriyoruz.
-        allowed_paths=[str(TEST_KLASORU.resolve())],
+        allowed_paths=[str(GORUNTU_KLASORU.resolve())],
     )
 
 

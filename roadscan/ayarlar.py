@@ -8,17 +8,27 @@ from pathlib import Path
 # prototip/ klasörü (bu dosya: prototip/roadscan/ayarlar.py)
 PROTOTIP_DIR = Path(__file__).resolve().parent.parent
 
-# --- Model dosyaları (taşınmaz; bir üst klasörden ../ ile okunur) ---
-MODEL_YOLLARI = {
-    "Improved": PROTOTIP_DIR / "../improved_icin_best.pt",              # ana model
-    "Clean Baseline": PROTOTIP_DIR / "../baseline_clean_icin_best.pt",  # karşılaştırma
-    # NOT: baseline_icin_best.pt sızıntılı veriyle eğitildi, bilerek eklenmedi.
+# --- Modeller ---
+# Kaynak: github.com/BeratMert29/roadscan (ağırlıklar depoda yok, ayrıca alınır).
+# Her model: dosya yolu, mimari ve eğitildiği çözünürlük (imgsz).
+# Tahminde eğitimdeki imgsz kullanılmalı; A5_960 960 piksel ile eğitildi.
+# Birden fazla model eklenirse arayüzde model seçimi ve Karşılaştır sekmesi
+# kendiliğinden açılır.
+MODEL_TANIMLARI = {
+    "A5_960": {
+        "yol": PROTOTIP_DIR / "../A5_960_best.pt",
+        "mimari": "YOLOv8n",
+        "imgsz": 960,
+    },
 }
 
-# --- Veri klasörleri (yalnızca okunur) ---
-TEST_KLASORU = PROTOTIP_DIR / "../processed_clean/test/images"
-ETIKET_KLASORU = PROTOTIP_DIR / "../processed_clean/test/labels"  # YOLO .txt etiketleri
-VERI_YAML = PROTOTIP_DIR / "../processed_clean/data.yaml"         # sınıf sırası (testlerde kontrol)
+# --- Örnek görseller (sızıntısız) ---
+# Örnekler yalnızca modelin EĞİTİMDE GÖRMEDİĞİ görüntülerden seçilir.
+# Hangi görüntünün hangi bölmede olduğu, modeli eğitenin manifest dosyasında yazar.
+MANIFEST = PROTOTIP_DIR / "veri/rdd4_v1_manifest.csv"   # sütunlar: stem, split, n_D00..n_D40 ...
+ORNEK_BOLMESI = "test"
+GORUNTU_KLASORU = PROTOTIP_DIR / "../processed_clean"   # içindeki tüm .jpg'ler taranır (yalnızca okunur)
+VERI_YAML = PROTOTIP_DIR / "../processed_clean/data.yaml"  # sınıf sırası (testlerde kontrol)
 
 # --- Arayüz varsayılanları ---
 VARSAYILAN_ESIK = 0.25

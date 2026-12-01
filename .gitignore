@@ -12,6 +12,9 @@ __pycache__/
 *.pth
 *.onnx
 
+# Başka depodan alınan veri dosyaları (manifest vb.)
+veri/
+
 # Gradio ve sistem dosyaları
 .gradio/
 flagged/

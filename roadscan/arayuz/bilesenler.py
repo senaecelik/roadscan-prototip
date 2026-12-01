@@ -53,17 +53,21 @@ def olcum_seridi(sonuc):
     )
 
 
-def baslik_html(cihaz, model_sayisi):
-    """Üst bant: başlık, sistem durum çubuğu ve sınıf renk rozetleri."""
+def baslik_html(cihaz, model_tanimlari):
+    """Üst bant: başlık, sistem durum çubuğu ve sınıf renk rozetleri.
+    Model adı, mimari ve çözünürlük ayarlardan okunur (elle yazılmaz)."""
     rozetler = "".join(
         f'<span class="rozet" style="--renk:{hex_renk(k)}"><b>{k}</b> {ad}</span>'
         for k, ad in SINIF_ADLARI_TR.items()
     )
+    modeller = " · ".join(model_tanimlari)
+    mimariler = " · ".join(sorted({t["mimari"] for t in model_tanimlari.values()}))
+    cozunurlukler = " · ".join(sorted({str(t["imgsz"]) for t in model_tanimlari.values()}))
     return f"""
 <div class="hud-ust">
   <div class="hud-baslik">ROAD<b>SCAN</b><span class="alt">// YOL HASARI TESPİT SİSTEMİ</span></div>
   <div class="hud-durum">
-    <span class="nokta"></span>ÇEVRİMİÇİ<i>│</i>MİMARİ<b>YOLOv8s</b><i>│</i>CİHAZ<b>{cihaz.upper()}</b><i>│</i>MODEL<b>{model_sayisi}</b><i>│</i>SINIF<b>{len(SINIF_ADLARI_TR)}</b><i>│</i>VBM689
+    <span class="nokta"></span>ÇEVRİMİÇİ<i>│</i>MODEL<b>{modeller}</b><i>│</i>MİMARİ<b>{mimariler}</b><i>│</i>GİRDİ<b>{cozunurlukler} px</b><i>│</i>CİHAZ<b>{cihaz.upper()}</b><i>│</i>SINIF<b>{len(SINIF_ADLARI_TR)}</b><i>│</i>VBM689
   </div>
   <div class="rozetler">{rozetler}</div>
 </div>

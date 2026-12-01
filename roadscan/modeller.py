@@ -8,7 +8,7 @@ from functools import lru_cache
 import torch
 from ultralytics import YOLO
 
-from roadscan.ayarlar import MODEL_YOLLARI
+from roadscan.ayarlar import MODEL_TANIMLARI
 
 # Apple Silicon'da MPS (Metal) varsa onu, yoksa CPU'yu kullan.
 CIHAZ = "mps" if torch.backends.mps.is_available() else "cpu"
@@ -24,15 +24,16 @@ def modelleri_yukle():
     """{model adı: YOLO modeli} sözlüğü döndürür.
     lru_cache sayesinde ilk çağrıda yüklenir, sonraki çağrılar aynı sözlüğü verir."""
     modeller = {}
-    for ad, yol in MODEL_YOLLARI.items():
-        yol = yol.resolve()
+    for ad, tanim in MODEL_TANIMLARI.items():
+        yol = tanim["yol"].resolve()
         if not yol.exists():
             raise ModelBulunamadiHatasi(
                 f"\nHATA: '{ad}' model dosyası bulunamadı:\n  {yol}\n"
-                "Dosyanın roadmap klasöründe olduğundan emin olun ya da "
-                "roadscan/ayarlar.py içindeki MODEL_YOLLARI sabitini güncelleyin.\n"
+                "Model ağırlıkları GitHub deposunda yok; eğitimi yapan kişiden alınmalı.\n"
+                "Dosyayı bu yola koyun ya da roadscan/ayarlar.py içindeki "
+                "MODEL_TANIMLARI yolunu güncelleyin.\n"
                 "(Ayrıntı: README.md → 'Model dosyasını değiştirme')\n"
             )
-        print(f"Model yükleniyor: {ad}  ({yol.name})")
+        print(f"Model yükleniyor: {ad}  ({yol.name}, {tanim['mimari']}, imgsz={tanim['imgsz']})")
         modeller[ad] = YOLO(str(yol))
     return modeller

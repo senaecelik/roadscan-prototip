@@ -7,7 +7,7 @@ Bu sayede arayüz olmadan da test edilebilir.
 import time
 from dataclasses import dataclass
 
-from roadscan.ayarlar import SINIF_ADLARI_TR
+from roadscan.ayarlar import MODEL_TANIMLARI, SINIF_ADLARI_TR
 from roadscan.modeller import CIHAZ, modelleri_yukle
 
 
@@ -38,12 +38,14 @@ class TahminSonucu:
 
 
 def tahmin_et(model_adi, goruntu, esik):
-    """PIL görüntüsü üzerinde tahmin yapar; eşiğin altındaki tespitler atılır."""
+    """PIL görüntüsü üzerinde tahmin yapar; eşiğin altındaki tespitler atılır.
+    Görüntü, modelin eğitildiği çözünürlüğe (imgsz) ölçeklenir."""
     model = modelleri_yukle()[model_adi]
+    imgsz = MODEL_TANIMLARI[model_adi]["imgsz"]
     goruntu = goruntu.convert("RGB")
 
     baslangic = time.perf_counter()
-    sonuc = model.predict(goruntu, conf=esik, device=CIHAZ, verbose=False)[0]
+    sonuc = model.predict(goruntu, conf=esik, imgsz=imgsz, device=CIHAZ, verbose=False)[0]
     sure_ms = (time.perf_counter() - baslangic) * 1000
 
     tespitler = [
